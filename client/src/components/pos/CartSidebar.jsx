@@ -11,9 +11,12 @@ import {
   Zap, 
   Printer, 
   ArrowRight,
-  Percent
+  Percent,
+  Smartphone,
+  Wallet
 } from 'lucide-react';
 import { useCartStore } from '../../store/useCartStore';
+import { useLocale } from '../../context/LocaleContext';
 import api from '../../api/axios';
 import { checkoutCart, generateIdempotencyKey } from '../../services/syncService';
 import { generateReceiptBuffer, printReceipt } from '../../services/printerService';
@@ -21,11 +24,13 @@ import { generateReceiptBuffer, printReceipt } from '../../services/printerServi
 import { ReceiptModal } from './ReceiptModal';
 
 export function CartSidebar() {
-  const [paymentMethod, setPaymentMethod] = useState('CASH');
+  const [paymentMethod, setPaymentMethod] = useState('BKASH');
   const [isProcessing, setIsProcessing] = useState(false);
   const [notification, setNotification] = useState(null);
   const [receiptData, setReceiptData] = useState(null);
   const [isReceiptOpen, setIsReceiptOpen] = useState(false);
+
+  const { formatPrice, lang } = useLocale();
 
   const {
     cart,
@@ -142,7 +147,7 @@ export function CartSidebar() {
           <User className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
-            placeholder="Customer Name (Default: Walk-in)"
+            placeholder={lang === 'bn' ? "কাস্টমারের নাম (ডিফল্ট: ওয়াক-ইন কাস্টমার)" : "Customer Name (Default: Walk-in)"}
             value={customerName}
             onChange={(e) => setCustomer(e.target.value)}
             className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition-colors"
@@ -162,7 +167,7 @@ export function CartSidebar() {
           </div>
         ) : (
           cart.map((item) => {
-            const lineTotal = ((item.unit_price * item.quantity) - item.discount).toFixed(2);
+            const itemTotal = (item.unit_price * item.quantity) - item.discount;
 
             return (
               <div 
@@ -173,7 +178,7 @@ export function CartSidebar() {
                   <h5 className="text-xs font-semibold text-slate-100 truncate">{item.name}</h5>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span className="text-[10px] font-mono text-slate-500">{item.sku}</span>
-                    <span className="text-[10px] text-slate-400 font-medium">${item.unit_price.toFixed(2)} ea</span>
+                    <span className="text-[10px] text-slate-400 font-medium">{formatPrice(item.unit_price)} ea</span>
                   </div>
                 </div>
 
@@ -201,7 +206,7 @@ export function CartSidebar() {
                 {/* Line Total & Remove */}
                 <div className="text-right flex items-center gap-2">
                   <span className="text-xs font-bold text-emerald-400 font-mono">
-                    ${lineTotal}
+                    {formatPrice(itemTotal)}
                   </span>
 
                   <button 
@@ -223,12 +228,12 @@ export function CartSidebar() {
         <div className="space-y-1.5 text-xs text-slate-400 border-b border-slate-800/80 pb-3">
           <div className="flex justify-between">
             <span>Subtotal</span>
-            <span className="font-mono text-slate-200">${subtotal.toFixed(2)}</span>
+            <span className="font-mono text-slate-200">{formatPrice(subtotal)}</span>
           </div>
 
           <div className="flex justify-between items-center">
             <span className="flex items-center gap-1">
-              <Percent className="w-3 h-3 text-slate-500" /> Discount ($)
+              <Percent className="w-3 h-3 text-slate-500" /> Discount
             </span>
             <input
               type="number"
@@ -242,7 +247,7 @@ export function CartSidebar() {
 
           <div className="flex justify-between">
             <span>Estimated Tax (5%)</span>
-            <span className="font-mono text-slate-200">${taxTotal.toFixed(2)}</span>
+            <span className="font-mono text-slate-200">{formatPrice(taxTotal)}</span>
           </div>
         </div>
 
@@ -250,16 +255,17 @@ export function CartSidebar() {
         <div className="flex justify-between items-baseline pt-1">
           <span className="text-sm font-bold text-slate-200">Grand Total</span>
           <span className="text-2xl font-black text-emerald-400 font-mono tracking-tight">
-            ${grandTotal.toFixed(2)}
+            {formatPrice(grandTotal)}
           </span>
         </div>
 
         {/* Payment Method Selector */}
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-4 gap-1.5">
           {[
-            { id: 'CASH', label: 'Cash', icon: Banknote },
-            { id: 'CARD_TERMINAL', label: 'Card', icon: CreditCard },
-            { id: 'STRIPE', label: 'Stripe API', icon: Zap }
+            { id: 'BKASH', label: 'bKash (বিকাশ)', icon: Smartphone },
+            { id: 'NAGAD', label: 'Nagad (নগদ)', icon: Smartphone },
+            { id: 'CASH', label: 'Cash (নগদ)', icon: Banknote },
+            { id: 'DUE_LEDGER', label: 'বাকির খাতা', icon: Wallet }
           ].map(pm => {
             const Icon = pm.icon;
             const isSelected = paymentMethod === pm.id;
@@ -268,14 +274,14 @@ export function CartSidebar() {
               <button
                 key={pm.id}
                 onClick={() => setPaymentMethod(pm.id)}
-                className={`flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl border text-xs font-semibold transition-all ${
+                className={`flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-[10px] font-bold transition-all ${
                   isSelected 
                     ? 'bg-blue-600/20 border-blue-500 text-blue-300 shadow-md shadow-blue-500/10' 
                     : 'bg-slate-950 border-slate-800 text-slate-400 hover:text-slate-200 hover:bg-slate-800'
                 }`}
               >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{pm.label}</span>
+                <Icon className="w-3.5 h-3.5 mb-1" />
+                <span className="truncate w-full text-center">{pm.label}</span>
               </button>
             );
           })}
@@ -295,7 +301,7 @@ export function CartSidebar() {
             <span>Processing Order...</span>
           ) : (
             <>
-              <span>PAY NOW (${grandTotal.toFixed(2)})</span>
+              <span>PAY NOW ({formatPrice(grandTotal)})</span>
               <ArrowRight className="w-4 h-4 stroke-[3]" />
             </>
           )}
@@ -311,3 +317,4 @@ export function CartSidebar() {
     </div>
   );
 }
+

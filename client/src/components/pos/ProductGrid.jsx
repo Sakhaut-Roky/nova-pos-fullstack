@@ -1,7 +1,10 @@
 import React from 'react';
 import { Plus, Tag, AlertTriangle } from 'lucide-react';
+import { useLocale } from '../../context/LocaleContext';
 
 export function ProductGrid({ products = [], onSelectProduct }) {
+  const { formatPrice } = useLocale();
+
   if (products.length === 0) {
     return (
       <div className="h-full flex flex-col items-center justify-center text-slate-500 p-8 border-2 border-dashed border-slate-800 rounded-2xl bg-slate-900/40">
@@ -17,7 +20,7 @@ export function ProductGrid({ products = [], onSelectProduct }) {
       {products.map((product) => {
         const stockNum = product.stock !== undefined ? product.stock : 45;
         const isLowStock = stockNum <= 5;
-        const priceVal = Number(product.retail_price || 0).toFixed(2);
+        const priceVal = product.retail_price || 0;
 
         return (
           <div
@@ -46,7 +49,7 @@ export function ProductGrid({ products = [], onSelectProduct }) {
             <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
               <div>
                 <div className="text-base font-extrabold text-emerald-400 tracking-tight">
-                  ${priceVal}
+                  {formatPrice(priceVal)}
                 </div>
                 
                 {/* Stock Level Indicator */}
@@ -74,3 +77,4 @@ export function ProductGrid({ products = [], onSelectProduct }) {
     </div>
   );
 }
+

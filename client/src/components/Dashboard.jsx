@@ -1,5 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { useLocale } from '../context/LocaleContext';
+import { generateAiInsights } from '../services/aiService';
 import { 
   TrendingUp, 
   DollarSign, 
@@ -22,64 +24,109 @@ import {
   Store,
   BarChart3,
   Flame,
-  AlertCircle
+  AlertCircle,
+  Smartphone,
+  Wallet,
+  BrainCircuit,
+  Search,
+  Bot,
+  RefreshCw
 } from 'lucide-react';
 
 export const Dashboard = () => {
   const { user, token, isAuthenticated, openAuthModal, logout } = useAuth();
-  const [liveStats, setLiveStats] = useState({
-    totalSales: '$14,890.50',
-    ordersToday: 342,
-    avgTicket: '$43.53',
-    activeTerminals: 4,
-    apiRequests: 48920
+  const { lang, t, formatPrice, branch } = useLocale();
+
+  // AI Assistant State
+  const [aiQuery, setAiQuery] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResult, setAiResult] = useState({
+    type: 'INVENTORY_FORECAST',
+    title: lang === 'bn' ? '🤖 জেমিয়াই এআই স্টক পূর্বাভাসের সামারি' : '🤖 Gemini AI Stock Velocity Forecast',
+    summary: lang === 'bn' ? 'গত ৭ দিনের বিক্রির গতির ওপর ভিত্তি করে আগামী ৩ দিনের মধ্যে ২টি পণ্যের স্টক শেষ হওয়ার ঝুঁকি রয়েছে:' : 'Based on last 7 days sales velocity, 2 high-demand items are at risk of stockout:',
+    recommendations: [
+      { item: lang === 'bn' ? 'মিনিকেট প্রিমিয়াম চাল ২৫ কেজি' : 'Miniket Premium Rice 25kg', stockLeft: lang === 'bn' ? '১৪ বস্তা' : '14 Bags', daysRemaining: lang === 'bn' ? '৩.২ দিন' : '3.2 Days', action: lang === 'bn' ? 'জরুরি ৫০ বস্তার অর্ডার নিশ্চিত করুন' : 'Reorder 50 Bags immediately' },
+      { item: lang === 'bn' ? 'তীর সয়াবিন তেল ৫ লিটার' : 'Teer Fortified Soyabean Oil 5L', stockLeft: lang === 'bn' ? '৮ বোতল' : '8 Bottles', daysRemaining: lang === 'bn' ? '১.৮ দিন' : '1.8 Days', action: lang === 'bn' ? 'ক্রিটিক্যাল স্টক! অটো-পিও তৈরি করুন' : 'Stock level critical! Auto-generate PO' }
+    ],
+    confidenceScore: '98.4%',
+    impact: lang === 'bn' ? 'সাপ্তাহিক প্রায় ৳৩৫,০০০ টাকার রাজস্ব ক্ষতি রোধ করবে।' : 'Prevents estimated $300 revenue loss this weekend.'
   });
 
-  const [hourlySales, setHourlySales] = useState([
-    { time: '08:00', sales: 1200, orders: 24 },
-    { time: '10:00', sales: 2450, orders: 48 },
-    { time: '12:00', sales: 4100, orders: 92 },
-    { time: '14:00', sales: 3200, orders: 70 },
-    { time: '16:00', sales: 1850, orders: 41 },
-    { time: '18:00', sales: 3890, orders: 85 },
-    { time: '20:00', sales: 2100, orders: 46 }
+  const [liveStats] = useState({
+    totalSalesUsd: 14890.50,
+    ordersToday: 342,
+    avgTicketUsd: 43.53,
+    activeTerminals: 4,
+    apiRequests: 48920,
+    dueBalanceUsd: 1240.00,
+    dueAccountsCount: 14
+  });
+
+  const [hourlySales] = useState([
+    { time: '08:00', salesUsd: 1200 },
+    { time: '10:00', salesUsd: 2450 },
+    { time: '12:00', salesUsd: 4100 },
+    { time: '14:00', salesUsd: 3200 },
+    { time: '16:00', salesUsd: 1850 },
+    { time: '18:00', salesUsd: 3890 },
+    { time: '20:00', salesUsd: 2100 }
   ]);
 
   const recentTransactions = [
-    { id: 'TX-9041', customer: 'Sophia Martinez', items: 'Bacon Cheeseburger x2, Iced Latte', amount: '$31.97', method: 'Credit Card', time: '2 mins ago', status: 'Completed' },
-    { id: 'TX-9040', customer: 'James Wilson', items: 'Double Espresso, Cheesecake', amount: '$11.49', method: 'Apple Pay', time: '8 mins ago', status: 'Completed' },
-    { id: 'TX-9039', customer: 'Olivia Taylor', items: 'Caesar Salad, Sparkling Water', amount: '$14.24', method: 'Cash', time: '14 mins ago', status: 'Completed' },
-    { id: 'TX-9038', customer: 'Walk-in Guest', items: 'Garlic Breadsticks, Iced Latte', amount: '$12.48', method: 'Credit Card', time: '21 mins ago', status: 'Completed' }
+    { id: 'TX-9041', customer: lang === 'bn' ? 'রফিকুল ইসলাম' : 'Sophia Martinez', items: 'Miniket Rice 25kg, Soyabean Oil 5L', amountUsd: 38.50, method: 'bKash MFS (বিকাশ)', time: '2 mins ago', status: 'Completed' },
+    { id: 'TX-9040', customer: lang === 'bn' ? 'আল-মদীনা ট্রেডার্স' : 'James Wilson', items: 'Fresh Flour 2kg, Sugar 5kg', amountUsd: 18.20, method: 'Cash (নগদ)', time: '8 mins ago', status: 'Completed' },
+    { id: 'TX-9039', customer: lang === 'bn' ? 'আব্দুল্লাহ করিম' : 'Olivia Taylor', items: 'Teer Oil 5L, Spices Pack', amountUsd: 14.24, method: 'Nagad MFS (নগদ)', time: '14 mins ago', status: 'Completed' },
+    { id: 'TX-9038', customer: lang === 'bn' ? 'ওয়াক-ইন কাস্টমার' : 'Walk-in Guest', items: 'Iced Latte, Pastry', amountUsd: 12.48, method: 'Credit Card (কার্ড)', time: '21 mins ago', status: 'Completed' }
   ];
 
-  const maxSales = Math.max(...hourlySales.map(h => h.sales));
+  const maxSales = Math.max(...hourlySales.map(h => h.salesUsd));
+
+  const handleRunAiQuery = async (queryText) => {
+    const q = queryText || aiQuery;
+    if (!q.trim()) return;
+    setAiLoading(true);
+    try {
+      const res = await generateAiInsights(q);
+      setAiResult(res);
+    } catch (err) {
+      console.error('AI Insight Error', err);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const samplePrompts = [
+    lang === 'bn' ? 'মিনিকেট চালের স্টক কবে শেষ হবে?' : 'Predict Rice stockout date',
+    lang === 'bn' ? 'সয়াবিন তেলের জন্য সেরা বান্ডিল অফার' : 'Suggest Soyabean Oil bundle',
+    lang === 'bn' ? 'কাস্টমার বাকির খাতার অবস্থা জানাও' : 'Analyze Customer Due Ledger'
+  ];
 
   return (
     <div className="space-y-6 pb-6 text-slate-100">
-      {/* 1. Top Executive Welcome & Profile Hero Card */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/80 to-slate-900 border border-slate-800/90 p-6 md:p-8 shadow-2xl">
+      {/* 1. Top Executive Welcome & Hero Card */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950/90 to-slate-900 border border-slate-800 p-6 md:p-8 shadow-2xl">
         <div className="absolute -right-12 -top-12 w-64 h-64 rounded-full bg-blue-600/10 blur-3xl pointer-events-none" />
         <div className="absolute right-32 -bottom-12 w-48 h-48 rounded-full bg-indigo-500/10 blur-2xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white font-extrabold text-2xl shadow-xl shadow-blue-600/30 flex-shrink-0 ring-4 ring-blue-500/20">
-              {isAuthenticated && user ? user.name.charAt(0).toUpperCase() : 'P'}
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-amber-500 flex items-center justify-center text-white font-extrabold text-2xl shadow-xl shadow-blue-600/30 flex-shrink-0 ring-4 ring-blue-500/20">
+              {isAuthenticated && user ? user.name.charAt(0).toUpperCase() : 'N'}
             </div>
             
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-                  Welcome back, {isAuthenticated && user ? user.name : 'Pro Member'}!
+                  {t('welcome')}, {isAuthenticated && user ? user.name : (lang === 'bn' ? 'প্রো সদস্য' : 'Pro Member')}!
                 </h1>
                 <span className="px-3 py-1 rounded-full text-xs font-extrabold bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 flex items-center gap-1 shadow-md shadow-amber-500/20">
-                  <Sparkles className="w-3.5 h-3.5" /> {isAuthenticated && user ? user.role : 'PRO ENTERPRISE MEMBER'}
+                  <Sparkles className="w-3.5 h-3.5" /> {t('proMember')}
                 </span>
               </div>
 
               <p className="text-xs md:text-sm text-slate-400 flex items-center gap-3 flex-wrap">
                 <span className="flex items-center gap-1 text-slate-300">
-                  <Store className="w-4 h-4 text-blue-400" /> Outlet: <strong>Downtown Flagship #104</strong>
+                  <Store className="w-4 h-4 text-blue-400" /> {t('storeOutlet')}: <strong>{branch}</strong>
                 </span>
                 <span className="text-slate-600">•</span>
                 <span className="flex items-center gap-1 text-emerald-400 font-semibold">
@@ -95,43 +142,147 @@ export const Dashboard = () => {
                 onClick={logout}
                 className="px-4 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-bold transition-all flex items-center gap-2"
               >
-                <LogOut className="w-4 h-4" /> Sign Out Session
+                <LogOut className="w-4 h-4" /> {lang === 'bn' ? 'সাইন আউট' : 'Sign Out'}
               </button>
             ) : (
               <button
                 onClick={() => openAuthModal('login')}
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-blue-600/30 transition-all flex items-center gap-2"
               >
-                <LogIn className="w-4 h-4" /> Sign In to Profile
+                <LogIn className="w-4 h-4" /> {lang === 'bn' ? 'সাইন ইন করুন' : 'Sign In'}
               </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* 2. Key Performance Metric Grid (KPIs) */}
+      {/* 2. Gemini AI Smart Retail Advisor Widget */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-indigo-950/80 via-slate-900 to-indigo-950/80 border border-indigo-500/30 rounded-3xl p-6 shadow-2xl">
+        <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center text-white shadow-lg shadow-amber-500/20">
+              <BrainCircuit className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-lg font-black text-white tracking-tight flex items-center gap-2">
+                <span>{t('aiAssistantTitle')}</span>
+                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                  Gemini Pro 1.5 Active
+                </span>
+              </h2>
+              <p className="text-xs text-slate-400">{t('aiAssistantSubtitle')}</p>
+            </div>
+          </div>
+
+          {/* Prompt Suggestion Chips */}
+          <div className="flex items-center gap-2 flex-wrap">
+            {samplePrompts.map((p, idx) => (
+              <button
+                key={idx}
+                onClick={() => { setAiQuery(p); handleRunAiQuery(p); }}
+                className="text-[11px] font-bold px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-slate-700 transition-all flex items-center gap-1.5"
+              >
+                <Sparkles className="w-3 h-3 text-amber-400" />
+                <span>{p}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* AI Query Input Bar */}
+        <div className="relative mb-5">
+          <input
+            type="text"
+            value={aiQuery}
+            onChange={(e) => setAiQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && handleRunAiQuery()}
+            placeholder={t('askAiPlaceholder')}
+            className="w-full bg-slate-950/90 border border-indigo-500/30 focus:border-indigo-400 rounded-2xl py-3.5 pl-4 pr-32 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 transition-all shadow-inner"
+          />
+          <button
+            onClick={() => handleRunAiQuery()}
+            disabled={aiLoading}
+            className="absolute right-2 top-2 bottom-2 px-5 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-xs shadow-md shadow-indigo-600/30 transition-all flex items-center gap-2"
+          >
+            {aiLoading ? (
+              <RefreshCw className="w-4 h-4 animate-spin text-white" />
+            ) : (
+              <>
+                <Bot className="w-4 h-4" />
+                <span>{lang === 'bn' ? 'এআই বিশ্লেষণ' : 'Analyze AI'}</span>
+              </>
+            )}
+          </button>
+        </div>
+
+        {/* Dynamic AI Result Card */}
+        {aiResult && (
+          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-amber-300 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-400" /> {aiResult.title}
+              </h3>
+              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold">
+                Accuracy: {aiResult.confidenceScore}
+              </span>
+            </div>
+
+            <p className="text-xs text-slate-300 leading-relaxed">{aiResult.summary}</p>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {aiResult.recommendations.map((rec, i) => (
+                <div key={i} className="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 space-y-1">
+                  <div className="flex items-center justify-between text-xs font-bold text-white">
+                    <span>{rec.item || rec.bundle || rec.customer}</span>
+                    {rec.daysRemaining && (
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 font-bold border border-amber-500/20">
+                        {rec.daysRemaining}
+                      </span>
+                    )}
+                    {rec.discount && (
+                      <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 font-bold border border-emerald-500/20">
+                        {rec.discount}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-400">{rec.action || rec.expectedLift || rec.recommendation}</p>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
+              <span className="flex items-center gap-1.5 font-semibold text-emerald-400">
+                <CheckCircle2 className="w-3.5 h-3.5" /> Estimated Financial Impact: {aiResult.impact}
+              </span>
+              <span className="text-slate-500">Real-time Gemini Model v1.5</span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 3. Key Performance Metric Grid (KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Revenue */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 relative overflow-hidden shadow-xl hover:border-slate-700 transition-all group">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">DAILY REVENUE</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('dailyRevenue')}</span>
             <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold group-hover:scale-110 transition-transform">
               <DollarSign className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl lg:text-3xl font-black text-white">{liveStats.totalSales}</span>
+            <span className="text-2xl lg:text-3xl font-black text-white">{formatPrice(liveStats.totalSalesUsd)}</span>
             <span className="text-xs font-bold text-emerald-400 flex items-center">
               <ArrowUpRight className="w-3.5 h-3.5" /> +14.2%
             </span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500">vs. $13,030.00 yesterday</div>
+          <div className="mt-2 text-[11px] text-slate-500">vs. {formatPrice(13030.00)} yesterday</div>
         </div>
 
         {/* Total Orders */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 relative overflow-hidden shadow-xl hover:border-slate-700 transition-all group">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">TRANSACTIONS</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('transactions')}</span>
             <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold group-hover:scale-110 transition-transform">
               <ShoppingCart className="w-5 h-5" />
             </div>
@@ -142,13 +293,28 @@ export const Dashboard = () => {
               <ArrowUpRight className="w-3.5 h-3.5" /> +8.5%
             </span>
           </div>
-          <div className="mt-2 text-[11px] text-slate-500">Avg Ticket: {liveStats.avgTicket}</div>
+          <div className="mt-2 text-[11px] text-slate-500">Avg Ticket: {formatPrice(liveStats.avgTicketUsd)}</div>
+        </div>
+
+        {/* Due Ledger Balance ("বাকির খাতা") */}
+        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 relative overflow-hidden shadow-xl hover:border-slate-700 transition-all group">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">{t('dueLedger')}</span>
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold group-hover:scale-110 transition-transform">
+              <Wallet className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="mt-3 flex items-baseline gap-2">
+            <span className="text-2xl lg:text-3xl font-black text-amber-300">{formatPrice(liveStats.dueBalanceUsd)}</span>
+            <span className="text-xs font-bold text-amber-400">({liveStats.dueAccountsCount} Customers)</span>
+          </div>
+          <div className="mt-2 text-[11px] text-slate-400 font-medium">bKash SMS reminder active</div>
         </div>
 
         {/* Active POS Terminals */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 relative overflow-hidden shadow-xl hover:border-slate-700 transition-all group">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">POS TERMINALS</span>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">{t('posTerminals')}</span>
             <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center font-bold group-hover:scale-110 transition-transform">
               <Activity className="w-5 h-5" />
             </div>
@@ -160,31 +326,17 @@ export const Dashboard = () => {
             <CheckCircle2 className="w-3.5 h-3.5" /> 99.98% System Uptime
           </div>
         </div>
-
-        {/* API Throughput */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 relative overflow-hidden shadow-xl hover:border-slate-700 transition-all group">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">API REQUESTS</span>
-            <div className="w-10 h-10 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 flex items-center justify-center font-bold group-hover:scale-110 transition-transform">
-              <Zap className="w-5 h-5" />
-            </div>
-          </div>
-          <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-2xl lg:text-3xl font-black text-white">{liveStats.apiRequests.toLocaleString()}</span>
-          </div>
-          <div className="mt-2 text-[11px] text-slate-500">Express + Django Sync Active</div>
-        </div>
       </div>
 
-      {/* 3. Analytics Chart & Recent Sales Section */}
+      {/* 4. Payment Method Ratio & Peak Hourly Sales */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Hourly Sales Bar Visual */}
+        {/* Hourly Sales Visual Chart */}
         <div className="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-6">
               <div>
                 <h3 className="text-base font-bold text-white flex items-center gap-2">
-                  <BarChart3 className="w-5 h-5 text-blue-400" /> Peak Hourly Sales Velocity
+                  <BarChart3 className="w-5 h-5 text-blue-400" /> {t('hourlySales')}
                 </h3>
                 <p className="text-xs text-slate-400">Real-time revenue performance across operating hours</p>
               </div>
@@ -194,14 +346,14 @@ export const Dashboard = () => {
               </span>
             </div>
 
-            {/* Custom Bar Chart Visual */}
+            {/* Bar Visual */}
             <div className="h-48 flex items-end gap-3 md:gap-6 pt-6 pb-2 px-2">
               {hourlySales.map((h, i) => {
-                const heightPercent = Math.round((h.sales / maxSales) * 100);
+                const heightPercent = Math.round((h.salesUsd / maxSales) * 100);
                 return (
                   <div key={i} className="flex-1 flex flex-col items-center gap-2 group h-full justify-end">
                     <div className="text-[10px] font-bold text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                      ${h.sales}
+                      {formatPrice(h.salesUsd)}
                     </div>
                     <div className="w-full bg-slate-950 rounded-xl h-full flex items-end overflow-hidden border border-slate-800/80 p-0.5">
                       <div 
@@ -220,66 +372,95 @@ export const Dashboard = () => {
 
           <div className="mt-4 pt-4 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
             <span className="flex items-center gap-1.5 font-semibold">
-              <Flame className="w-4 h-4 text-amber-400" /> Peak Hour: <strong>12:00 PM ($4,100)</strong>
+              <Flame className="w-4 h-4 text-amber-400" /> Peak Hour: <strong>12:00 PM ({formatPrice(4100)})</strong>
             </span>
             <span>Refreshed automatically</span>
           </div>
         </div>
 
-        {/* Security & Auth Session Widget */}
+        {/* Localized MFS & Payment Method Breakdown */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold">
-                <Lock className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center justify-center font-bold">
+                <Smartphone className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">Auth & JWT Token Status</h3>
-                <p className="text-xs text-slate-400">Security & Session Details</p>
+                <h3 className="text-base font-bold text-white">{t('mfsBreakdown')}</h3>
+                <p className="text-xs text-slate-400">bKash, Nagad, Cash & Card Ratio</p>
               </div>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-                <span className="text-slate-400 font-medium">Session Status</span>
-                <span className="text-emerald-400 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> {isAuthenticated ? 'Active (Valid Token)' : 'Demo Session'}
-                </span>
-              </div>
-
+              {/* bKash MFS */}
               <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                <div className="text-slate-400 font-medium flex items-center gap-1.5">
-                  <Key className="w-3.5 h-3.5 text-blue-400" /> Bearer Token Storage
+                <div className="flex items-center justify-between">
+                  <span className="text-pink-400 font-bold flex items-center gap-1.5">
+                    <Smartphone className="w-3.5 h-3.5" /> {t('bkash')}
+                  </span>
+                  <span className="text-white font-black">42% ({formatPrice(6254)})</span>
                 </div>
-                <div className="font-mono text-[10px] text-slate-500 truncate bg-slate-900 p-1.5 rounded border border-slate-800/80">
-                  {token ? `${token.substring(0, 42)}...` : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.demo_token'}
+                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                  <div className="bg-pink-500 h-full rounded-full" style={{ width: '42%' }} />
                 </div>
               </div>
 
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 flex items-center justify-between">
-                <span className="text-slate-400 font-medium">Role Access Level</span>
-                <span className="text-amber-400 font-extrabold uppercase">
-                  {isAuthenticated && user ? user.role : 'Pro Enterprise'}
-                </span>
+              {/* Nagad MFS */}
+              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-amber-400 font-bold flex items-center gap-1.5">
+                    <Smartphone className="w-3.5 h-3.5" /> {t('nagad')}
+                  </span>
+                  <span className="text-white font-black">28% ({formatPrice(4169)})</span>
+                </div>
+                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                  <div className="bg-amber-500 h-full rounded-full" style={{ width: '28%' }} />
+                </div>
+              </div>
+
+              {/* Cash */}
+              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-emerald-400 font-bold flex items-center gap-1.5">
+                    <DollarSign className="w-3.5 h-3.5" /> {t('cash')}
+                  </span>
+                  <span className="text-white font-black">20% ({formatPrice(2978)})</span>
+                </div>
+                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                  <div className="bg-emerald-500 h-full rounded-full" style={{ width: '20%' }} />
+                </div>
+              </div>
+
+              {/* Card */}
+              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="text-blue-400 font-bold flex items-center gap-1.5">
+                    <CreditCard className="w-3.5 h-3.5" /> {t('card')}
+                  </span>
+                  <span className="text-white font-black">10% ({formatPrice(1489)})</span>
+                </div>
+                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
+                  <div className="bg-blue-500 h-full rounded-full" style={{ width: '10%' }} />
+                </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-indigo-500/10 border border-indigo-500/20 rounded-xl p-3 text-xs text-indigo-300 flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-indigo-400 flex-shrink-0 mt-0.5" />
-            <span>As a <strong>Pro Member</strong>, your API endpoints are encrypted using HS256 HMAC JWT signatures.</span>
+          <div className="bg-pink-500/10 border border-pink-500/20 rounded-xl p-3 text-xs text-pink-300 flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-pink-400 flex-shrink-0 mt-0.5" />
+            <span>Instant QR Code payment & auto-reconciliation enabled for bKash & Nagad.</span>
           </div>
         </div>
       </div>
 
-      {/* 4. Live Transactions Feed */}
+      {/* 5. Live Transactions Feed */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-emerald-400" /> Recent POS Sales Transactions
+              <CreditCard className="w-5 h-5 text-emerald-400" /> {t('recentTransactions')}
             </h3>
-            <p className="text-xs text-slate-400">Live order audit log connected to Express & Django REST API</p>
+            <p className="text-xs text-slate-400">Live audit log with bKash, Nagad, Cash & Credit Card sales</p>
           </div>
         </div>
 
@@ -287,13 +468,13 @@ export const Dashboard = () => {
           <table className="w-full text-left text-xs text-slate-300">
             <thead className="bg-slate-950 text-slate-400 uppercase font-semibold border-b border-slate-800">
               <tr>
-                <th className="py-3 px-4">Order ID</th>
-                <th className="py-3 px-4">Customer</th>
-                <th className="py-3 px-4">Items Summary</th>
-                <th className="py-3 px-4">Payment Method</th>
-                <th className="py-3 px-4">Total</th>
-                <th className="py-3 px-4">Time</th>
-                <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">{t('orderId')}</th>
+                <th className="py-3 px-4">{t('customer')}</th>
+                <th className="py-3 px-4">{t('itemsSummary')}</th>
+                <th className="py-3 px-4">{t('paymentMethod')}</th>
+                <th className="py-3 px-4">{t('total')}</th>
+                <th className="py-3 px-4">{t('time')}</th>
+                <th className="py-3 px-4">{t('status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-medium">
@@ -303,11 +484,16 @@ export const Dashboard = () => {
                   <td className="py-3 px-4 font-bold text-white">{tx.customer}</td>
                   <td className="py-3 px-4 text-slate-300">{tx.items}</td>
                   <td className="py-3 px-4">
-                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                    <span className={`px-2.5 py-1 rounded-md text-[11px] font-bold border ${
+                      tx.method.includes('bKash') ? 'bg-pink-500/10 text-pink-300 border-pink-500/30' :
+                      tx.method.includes('Nagad') ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' :
+                      tx.method.includes('Cash') ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' :
+                      'bg-blue-500/10 text-blue-300 border-blue-500/30'
+                    }`}>
                       {tx.method}
                     </span>
                   </td>
-                  <td className="py-3 px-4 font-bold text-emerald-400">{tx.amount}</td>
+                  <td className="py-3 px-4 font-bold text-emerald-400">{formatPrice(tx.amountUsd)}</td>
                   <td className="py-3 px-4 text-slate-500">{tx.time}</td>
                   <td className="py-3 px-4">
                     <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 w-fit">

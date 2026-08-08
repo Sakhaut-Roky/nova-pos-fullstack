@@ -1,7 +1,10 @@
 import React from 'react';
 import { X, Printer, CheckCircle, Download } from 'lucide-react';
+import { useLocale } from '../../context/LocaleContext';
 
 export function ReceiptModal({ isOpen, onClose, receiptData }) {
+  const { formatPrice, branch } = useLocale();
+
   if (!isOpen || !receiptData) return null;
 
   const handlePrint = () => {
@@ -44,9 +47,9 @@ export function ReceiptModal({ isOpen, onClose, receiptData }) {
           >
             {/* Store Branding */}
             <div className="text-center border-b border-slate-300 pb-3 space-y-1">
-              <h2 className="text-base font-black tracking-tight text-slate-950">ENTERPRISE POS SAAS</h2>
-              <p className="text-[10px] text-slate-600">Branch Outlet #01 - Main Store</p>
-              <p className="text-[10px] text-slate-500">TEL: +1 (800) 555-0199</p>
+              <h2 className="text-base font-black tracking-tight text-slate-950">NOVAPOS ENTERPRISE SAAS</h2>
+              <p className="text-[10px] text-slate-600 font-semibold">{branch}</p>
+              <p className="text-[10px] text-slate-500">TEL: +880 1700-000000 / +1 (800) 555-0199</p>
             </div>
 
             {/* Receipt Details */}
@@ -65,7 +68,7 @@ export function ReceiptModal({ isOpen, onClose, receiptData }) {
               </div>
               <div className="flex justify-between">
                 <span>PAYMENT:</span>
-                <span className="font-semibold">{payment_method}</span>
+                <span className="font-bold text-blue-800">{payment_method}</span>
               </div>
             </div>
 
@@ -81,7 +84,7 @@ export function ReceiptModal({ isOpen, onClose, receiptData }) {
                 <div key={idx} className="grid grid-cols-12 text-slate-700 text-[11px]">
                   <span className="col-span-6 truncate font-medium">{item.name}</span>
                   <span className="col-span-2 text-center">{item.quantity}</span>
-                  <span className="col-span-4 text-right font-bold">${((item.unit_price || item.price || 0) * item.quantity).toFixed(2)}</span>
+                  <span className="col-span-4 text-right font-bold">{formatPrice((item.unit_price || item.price || 0) * item.quantity)}</span>
                 </div>
               ))}
             </div>
@@ -90,22 +93,22 @@ export function ReceiptModal({ isOpen, onClose, receiptData }) {
             <div className="space-y-1 text-[11px] pt-1">
               <div className="flex justify-between text-slate-600">
                 <span>Subtotal:</span>
-                <span>${Number(subtotal).toFixed(2)}</span>
+                <span>{formatPrice(subtotal)}</span>
               </div>
               <div className="flex justify-between text-slate-600">
                 <span>Tax (5%):</span>
-                <span>${Number(tax).toFixed(2)}</span>
+                <span>{formatPrice(tax)}</span>
               </div>
               <div className="flex justify-between text-sm font-black text-slate-950 border-t border-slate-400 pt-2 mt-1">
                 <span>GRAND TOTAL:</span>
-                <span>${Number(grand_total).toFixed(2)}</span>
+                <span>{formatPrice(grand_total)}</span>
               </div>
             </div>
 
-            {/* Footer Barcode Simulation */}
+            {/* Footer Barcode Simulation & MFS Verification */}
             <div className="text-center pt-4 border-t border-dashed border-slate-300">
               <div className="tracking-[0.3em] font-mono text-[10px] text-slate-400">||| | |||| | ||||| |||</div>
-              <p className="text-[9px] text-slate-500 mt-1">Thank you for your business!</p>
+              <p className="text-[9px] text-slate-500 mt-1">bKash / Nagad Verified • Thank you for your business!</p>
             </div>
           </div>
         </div>
@@ -116,7 +119,7 @@ export function ReceiptModal({ isOpen, onClose, receiptData }) {
             onClick={handlePrint}
             className="flex-1 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-blue-600/30 transition-colors"
           >
-            <Printer className="w-4 h-4" /> Print Thermal Receipt
+            <Printer className="w-4 h-4" /> Print Thermal Receipt (80mm)
           </button>
           <button
             onClick={onClose}
@@ -129,3 +132,4 @@ export function ReceiptModal({ isOpen, onClose, receiptData }) {
     </div>
   );
 }
+

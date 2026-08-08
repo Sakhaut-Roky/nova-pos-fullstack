@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useLocale } from '../../context/LocaleContext';
 import { 
   LayoutDashboard, 
   ShoppingCart, 
@@ -15,11 +16,15 @@ import {
   Layers,
   LogIn,
   LogOut,
-  User
+  Sparkles,
+  Globe,
+  Coins,
+  ChevronDown
 } from 'lucide-react';
 
 export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
   const { user, isAuthenticated, openAuthModal, logout } = useAuth();
+  const { lang, toggleLang, currency, setCurrency, branch, setBranch, t } = useLocale();
   const [isOnline, setIsOnline] = useState(navigator.onLine);
   const [timeStr, setTimeStr] = useState('');
 
@@ -46,11 +51,18 @@ export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
   }, []);
 
   const navItems = [
-    { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
-    { id: 'pos', label: 'POS Terminal', icon: ShoppingCart, badge: 'ACTIVE' },
-    { id: 'inventory', label: 'Inventory', icon: Package },
-    { id: 'customers', label: 'Customers', icon: Users },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: 'dashboard', label: lang === 'bn' ? 'ড্যাশবোর্ড ও এআই' : 'Dashboard & AI', icon: LayoutDashboard },
+    { id: 'pos', label: lang === 'bn' ? 'পিওএস টার্মিনাল' : 'POS Terminal', icon: ShoppingCart, badge: 'LIVE' },
+    { id: 'inventory', label: lang === 'bn' ? 'ইনভেন্টরি পণ্য' : 'Inventory', icon: Package },
+    { id: 'customers', label: lang === 'bn' ? 'কাস্টমার ও বাকি' : 'Customers & Due', icon: Users },
+    { id: 'settings', label: lang === 'bn' ? 'সেটিংস' : 'Settings', icon: Settings },
+  ];
+
+  const branches = [
+    'Dhaka Motijheel Outlet #101',
+    'Chittagong GEC Branch #102',
+    'Sylhet Zindabazar Outlet #103',
+    'London Oxford St Enterprise #201'
   ];
 
   return (
@@ -60,14 +72,19 @@ export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
         <div>
           {/* Logo Brand Header */}
           <div className="h-16 flex items-center px-4 lg:px-6 border-b border-slate-800 gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-500/20 flex-shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-amber-500 flex items-center justify-center shadow-lg shadow-blue-500/20 flex-shrink-0 ring-2 ring-blue-500/30">
               <Layers className="w-6 h-6 text-white" />
             </div>
             <div className="hidden lg:flex flex-col">
-              <span className="font-bold text-lg tracking-tight text-white leading-tight">
-                Nova<span className="text-blue-500">POS</span>
-              </span>
-              <span className="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Enterprise SaaS</span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-bold text-lg tracking-tight text-white leading-tight">
+                  Nova<span className="text-blue-500">POS</span>
+                </span>
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950">
+                  AI PRO
+                </span>
+              </div>
+              <span className="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Global Enterprise SaaS</span>
             </div>
           </div>
 
@@ -83,14 +100,14 @@ export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
                   onClick={() => onTabChange && onTabChange(item.id)}
                   className={`w-full flex items-center gap-3 px-3.5 py-3 rounded-xl transition-all duration-150 font-medium text-sm ${
                     isActive 
-                      ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/30' 
+                      ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/30' 
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/60'
                   }`}
                 >
                   <Icon className="w-5 h-5 flex-shrink-0" />
                   <span className="hidden lg:inline font-semibold">{item.label}</span>
                   {item.badge && (
-                    <span className="hidden lg:inline-block ml-auto text-[10px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-bold border border-blue-400/30">
+                    <span className="hidden lg:inline-block ml-auto text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-400/30">
                       {item.badge}
                     </span>
                   )}
@@ -100,16 +117,29 @@ export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
           </nav>
         </div>
 
-        {/* Tenant Profile Footer */}
-        <div className="p-3 border-t border-slate-800">
-          <div className="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/40 border border-slate-800">
-            <div className="w-9 h-9 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold flex-shrink-0">
-              <Store className="w-5 h-5" />
+        {/* Tenant Profile & Branch Footer */}
+        <div className="p-3 border-t border-slate-800 space-y-2">
+          <div className="hidden lg:block relative group">
+            <select
+              value={branch}
+              onChange={(e) => setBranch(e.target.value)}
+              className="w-full appearance-none bg-slate-950 hover:bg-slate-850 text-slate-200 text-xs font-bold py-2.5 px-3 pr-8 rounded-xl border border-slate-800 focus:outline-none focus:border-blue-500 cursor-pointer"
+            >
+              {branches.map(b => (
+                <option key={b} value={b} className="bg-slate-900 text-white">{b}</option>
+              ))}
+            </select>
+            <ChevronDown className="w-4 h-4 text-slate-400 absolute right-2.5 top-3 pointer-events-none" />
+          </div>
+
+          <div className="flex items-center gap-3 p-2 rounded-xl bg-slate-800/40 border border-slate-800">
+            <div className="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold flex-shrink-0">
+              <Store className="w-4 h-4" />
             </div>
             <div className="hidden lg:flex flex-col min-w-0">
-              <span className="text-xs font-bold text-slate-200 truncate">Store Outlet #104</span>
-              <span className="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
-                <CheckCircle2 className="w-3 h-3" /> Pro Enterprise Plan
+              <span className="text-[11px] font-bold text-slate-200 truncate">{branch}</span>
+              <span className="text-[9px] text-emerald-400 font-medium flex items-center gap-1">
+                <CheckCircle2 className="w-3 h-3" /> {t('proMember')}
               </span>
             </div>
           </div>
@@ -119,61 +149,87 @@ export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
       {/* 2. Main Content Right Wrapper */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Top Header Bar */}
-        <header className="h-16 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-6 flex items-center justify-between flex-shrink-0 z-10">
-          {/* Outlet Title */}
-          <div className="flex items-center gap-3">
-            <h1 className="text-lg font-bold text-white tracking-tight flex items-center gap-2">
-              <Store className="w-5 h-5 text-blue-400" />
-              <span>Downtown Flagship Outlet</span>
+        <header className="h-16 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 md:px-6 flex items-center justify-between flex-shrink-0 z-10 gap-3">
+          {/* Branch Title & AI Badge */}
+          <div className="flex items-center gap-2 md:gap-3 min-w-0">
+            <h1 className="text-sm md:text-base font-bold text-white tracking-tight flex items-center gap-2 truncate">
+              <Store className="w-4 h-4 md:w-5 md:h-5 text-blue-400 flex-shrink-0" />
+              <span className="truncate">{branch}</span>
             </h1>
-            <span className="text-xs px-2.5 py-1 rounded-full bg-slate-800 text-slate-400 border border-slate-700">
-              Terminal #01
+            <span className="hidden sm:flex items-center gap-1 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-500/20 to-indigo-500/20 text-amber-300 border border-amber-500/30">
+              <Sparkles className="w-3 h-3 text-amber-400" /> Gemini Pro AI Engine
             </span>
           </div>
 
-          {/* Right Header Status Widgets */}
-          <div className="flex items-center gap-4">
+          {/* Right Header Controls: Language, Currency, Auth & Network */}
+          <div className="flex items-center gap-2 md:gap-3 flex-shrink-0">
+            {/* 🌐 Language Switcher Button (Bengali / English) */}
+            <button
+              onClick={toggleLang}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition-all shadow-sm"
+              title="Switch Language (বাংলা / English)"
+            >
+              <Globe className="w-3.5 h-3.5 text-blue-400" />
+              <span>{t('switchLanguage')}</span>
+            </button>
+
+            {/* 💰 Currency Switcher Button (BDT / USD / EUR) */}
+            <div className="relative flex items-center bg-slate-800 rounded-xl border border-slate-700 p-0.5 text-xs font-bold">
+              {['BDT', 'USD', 'EUR'].map(c => (
+                <button
+                  key={c}
+                  onClick={() => setCurrency(c)}
+                  className={`px-2 py-1 rounded-lg transition-all ${
+                    currency === c 
+                      ? 'bg-blue-600 text-white shadow-sm font-extrabold' 
+                      : 'text-slate-400 hover:text-white'
+                  }`}
+                >
+                  {c === 'BDT' ? '৳ BDT' : c === 'USD' ? '$ USD' : '€ EUR'}
+                </button>
+              ))}
+            </div>
+
             {/* Live Clock */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/60 text-slate-300 text-xs font-mono border border-slate-700/60">
-              <Clock className="w-4 h-4 text-blue-400" />
+            <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-slate-800/60 text-slate-300 text-xs font-mono border border-slate-700/60">
+              <Clock className="w-3.5 h-3.5 text-blue-400" />
               <span>{timeStr}</span>
             </div>
 
             {/* Auth Profile / Cashier Badge */}
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-medium border border-slate-700">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-medium border border-slate-700">
                 <UserCheck className="w-4 h-4 text-emerald-400" />
-                <span>Cashier: <strong className="text-white">{user.name}</strong></span>
-                <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold ml-1">{user.role || 'Pro Member'}</span>
-                <button onClick={logout} className="ml-2 text-slate-400 hover:text-red-400 transition-colors" title="Sign Out">
+                <span className="hidden md:inline">{t('cashier')}: <strong className="text-white">{user.name}</strong></span>
+                <button onClick={logout} className="ml-1 text-slate-400 hover:text-red-400 transition-colors" title="Sign Out">
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
               </div>
             ) : (
               <button 
                 onClick={() => openAuthModal('login')}
-                className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs font-bold transition-all shadow-md shadow-blue-600/30"
               >
-                <LogIn className="w-4 h-4" />
-                <span>Sign In (Pro Member)</span>
+                <LogIn className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Sign In</span>
               </button>
             )}
 
-            {/* Network Indicator */}
-            <div className={`flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold transition-all border ${
+            {/* Network Status */}
+            <div className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-bold transition-all border ${
               isOnline 
                 ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30' 
                 : 'bg-amber-500/10 text-amber-400 border-amber-500/30 animate-pulse'
             }`}>
               {isOnline ? (
                 <>
-                  <Wifi className="w-4 h-4 text-emerald-400" />
-                  <span className="hidden md:inline">ONLINE (Django Sync Ready)</span>
+                  <Wifi className="w-3.5 h-3.5 text-emerald-400" />
+                  <span className="hidden lg:inline">{t('onlineStatus')}</span>
                 </>
               ) : (
                 <>
-                  <WifiOff className="w-4 h-4 text-amber-400" />
-                  <span>OFFLINE (IndexedDB Active)</span>
+                  <WifiOff className="w-3.5 h-3.5 text-amber-400" />
+                  <span>{t('offlineStatus')}</span>
                 </>
               )}
             </div>
@@ -188,3 +244,4 @@ export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
     </div>
   );
 }
+
