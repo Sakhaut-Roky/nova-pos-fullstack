@@ -1,23 +1,26 @@
 import React, { useState } from 'react';
-import { Package, Search, Plus, ArrowUpDown, AlertTriangle, CheckCircle, RefreshCw, BarChart2 } from 'lucide-react';
+import { Package, Search, Plus, ArrowUpDown, AlertTriangle, CheckCircle, RefreshCw, BarChart2, ShoppingCart } from 'lucide-react';
+import { useLocale } from '../context/LocaleContext';
 
 const initialInventory = [
-  { id: '1', sku: 'FOOD-001', name: 'Classic Bacon Cheeseburger', category: 'Food', price: '$12.99', stock: 45, minStock: 15, status: 'In Stock' },
-  { id: '2', sku: 'BEV-001', name: 'Artisan Double Espresso', category: 'Beverage', price: '$4.50', stock: 120, minStock: 30, status: 'In Stock' },
-  { id: '3', sku: 'SIDE-001', name: 'Crispy Golden French Fries', category: 'Sides', price: '$5.49', stock: 8, minStock: 20, status: 'Low Stock' },
-  { id: '4', sku: 'FOOD-002', name: 'Fresh Caesar Chicken Salad', category: 'Food', price: '$10.99', stock: 30, minStock: 10, status: 'In Stock' },
-  { id: '5', sku: 'BEV-002', name: 'Organic Iced Caramel Latte', category: 'Beverage', price: '$5.99', stock: 65, minStock: 15, status: 'In Stock' },
-  { id: '6', sku: 'DES-001', name: 'New York Baked Cheesecake', category: 'Dessert', price: '$6.99', stock: 4, minStock: 10, status: 'Low Stock' },
-  { id: '7', sku: 'BEV-003', name: 'Sparkling Mineral Water', category: 'Beverage', price: '$3.25', stock: 150, minStock: 40, status: 'In Stock' },
-  { id: '8', sku: 'SIDE-002', name: 'Truffle Garlic Breadsticks', category: 'Sides', price: '$6.49', stock: 0, minStock: 15, status: 'Out of Stock' },
+  { id: '1', sku: 'RICE-001', name: 'Miniket Premium Rice 25kg (মিনিকেট চাল)', category: 'Grocery (মুদি)', priceUsd: 15.42, stock: 14, minStock: 25, status: 'Low Stock' },
+  { id: '2', sku: 'OIL-002', name: 'Teer Fortified Soyabean Oil 5L (সয়াবিন তেল)', category: 'Grocery (মুদি)', priceUsd: 7.42, stock: 8, minStock: 15, status: 'Low Stock' },
+  { id: '3', sku: 'FLOUR-003', name: 'Fresh Whole Wheat Atta 2kg (ফ্রেশ আটা)', category: 'Grocery (মুদি)', priceUsd: 1.00, stock: 95, minStock: 30, status: 'In Stock' },
+  { id: '4', sku: 'SPICE-004', name: 'Radhuni Pure Spices Combo Pack', category: 'Spices', priceUsd: 2.33, stock: 42, minStock: 15, status: 'In Stock' },
+  { id: '5', sku: 'FOOD-001', name: 'Classic Bacon Cheeseburger', category: 'Food', priceUsd: 12.99, stock: 45, minStock: 15, status: 'In Stock' },
+  { id: '6', sku: 'BEV-001', name: 'Artisan Double Espresso', category: 'Beverage', priceUsd: 4.50, stock: 120, minStock: 30, status: 'In Stock' },
+  { id: '7', sku: 'SIDE-001', name: 'Crispy Golden French Fries', category: 'Sides', priceUsd: 5.49, stock: 8, minStock: 20, status: 'Low Stock' },
+  { id: '8', sku: 'DES-001', name: 'New York Baked Cheesecake', category: 'Dessert', priceUsd: 6.99, stock: 0, minStock: 10, status: 'Out of Stock' }
 ];
 
 export function InventoryView() {
+  const { formatPrice, lang } = useLocale();
   const [items, setItems] = useState(initialInventory);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('All');
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [newItem, setNewItem] = useState({ sku: '', name: '', category: 'Food', price: '', stock: '' });
+  const [poCreated, setPoCreated] = useState(false);
+  const [newItem, setNewItem] = useState({ sku: '', name: '', category: 'Grocery (মুদি)', priceUsd: '', stock: '' });
 
   const filteredItems = items.filter(item => {
     const matchesSearch = item.name.toLowerCase().includes(search.toLowerCase()) || item.sku.toLowerCase().includes(search.toLowerCase());
@@ -29,27 +32,32 @@ export function InventoryView() {
   const outOfStockCount = items.filter(i => i.stock === 0).length;
   const totalStock = items.reduce((acc, i) => acc + i.stock, 0);
 
+  const handleCreatePo = () => {
+    setPoCreated(true);
+    setTimeout(() => setPoCreated(false), 3500);
+  };
+
   const handleAddItem = (e) => {
     e.preventDefault();
-    if (!newItem.name || !newItem.sku || !newItem.price) return;
+    if (!newItem.name || !newItem.sku || !newItem.priceUsd) return;
     const stockNum = parseInt(newItem.stock) || 0;
     const created = {
       id: Date.now().toString(),
       sku: newItem.sku.toUpperCase(),
       name: newItem.name,
       category: newItem.category,
-      price: newItem.price.startsWith('$') ? newItem.price : `$${newItem.price}`,
+      priceUsd: parseFloat(newItem.priceUsd) || 0,
       stock: stockNum,
       minStock: 15,
       status: stockNum === 0 ? 'Out of Stock' : stockNum <= 15 ? 'Low Stock' : 'In Stock'
     };
     setItems([created, ...items]);
-    setNewItem({ sku: '', name: '', category: 'Food', price: '', stock: '' });
+    setNewItem({ sku: '', name: '', category: 'Grocery (মুদি)', priceUsd: '', stock: '' });
     setIsModalOpen(false);
   };
 
   return (
-    <div className="h-full flex flex-col gap-6 overflow-y-auto pr-1">
+    <div className="h-full flex flex-col gap-6 overflow-y-auto pr-1 text-slate-100">
       {/* Top Banner Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
@@ -72,22 +80,22 @@ export function InventoryView() {
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
+        <div className="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-400">LOW STOCK ALERTS</div>
-            <div className="text-2xl font-bold text-amber-400">{lowStockCount} Items</div>
+            <div className="text-xs font-semibold text-amber-400">LOW STOCK ALERTS</div>
+            <div className="text-2xl font-bold text-amber-300">{lowStockCount} Items</div>
           </div>
         </div>
 
-        <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center gap-4">
+        <div className="bg-slate-900 border border-red-500/30 rounded-2xl p-4 flex items-center gap-4">
           <div className="w-12 h-12 rounded-xl bg-red-500/20 text-red-400 flex items-center justify-center font-bold">
             <AlertTriangle className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs font-semibold text-slate-400">OUT OF STOCK</div>
+            <div className="text-xs font-semibold text-red-400">OUT OF STOCK</div>
             <div className="text-2xl font-bold text-red-400">{outOfStockCount} Items</div>
           </div>
         </div>
@@ -100,7 +108,7 @@ export function InventoryView() {
             <Search className="w-4 h-4 text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Search by SKU or item name..."
+              placeholder={lang === 'bn' ? "SKU বা পণ্যের নাম দিয়ে খুঁজুন (যেমন: মিনিকেট চাল)..." : "Search by SKU or item name..."}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-blue-500"
@@ -113,6 +121,8 @@ export function InventoryView() {
             className="bg-slate-950 border border-slate-800 text-slate-300 text-sm rounded-xl px-3 py-2.5 focus:outline-none"
           >
             <option value="All">All Categories</option>
+            <option value="Grocery (মুদি)">Grocery (মুদি)</option>
+            <option value="Spices">Spices</option>
             <option value="Food">Food</option>
             <option value="Beverage">Beverage</option>
             <option value="Sides">Sides</option>
@@ -120,12 +130,22 @@ export function InventoryView() {
           </select>
         </div>
 
-        <button
-          onClick={() => setIsModalOpen(true)}
-          className="w-full md:w-auto px-4 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-blue-600/30"
-        >
-          <Plus className="w-4 h-4" /> Add Inventory Item
-        </button>
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          <button
+            onClick={handleCreatePo}
+            className="w-full md:w-auto px-4 py-2.5 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors"
+          >
+            <ShoppingCart className="w-4 h-4 text-amber-400" />
+            <span>{poCreated ? "PO Order #8042 Sent!" : (lang === 'bn' ? "অটো সপ্লায়ার PO তৈরি করুন" : "Auto Restock PO")}</span>
+          </button>
+
+          <button
+            onClick={() => setIsModalOpen(true)}
+            className="w-full md:w-auto px-4 py-2.5 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 transition-colors shadow-lg shadow-blue-600/30"
+          >
+            <Plus className="w-4 h-4" /> {lang === 'bn' ? "নতুন পণ্য যোগ করুন" : "Add Inventory Item"}
+          </button>
+        </div>
       </div>
 
       {/* Inventory Table */}
@@ -137,7 +157,7 @@ export function InventoryView() {
                 <th className="py-3.5 px-6">SKU</th>
                 <th className="py-3.5 px-6">Item Name</th>
                 <th className="py-3.5 px-6">Category</th>
-                <th className="py-3.5 px-6">Price</th>
+                <th className="py-3.5 px-6">Retail Price</th>
                 <th className="py-3.5 px-6">Stock Level</th>
                 <th className="py-3.5 px-6">Status</th>
               </tr>
@@ -152,7 +172,7 @@ export function InventoryView() {
                       {item.category}
                     </span>
                   </td>
-                  <td className="py-4 px-6 font-bold text-slate-100">{item.price}</td>
+                  <td className="py-4 px-6 font-bold text-emerald-400">{formatPrice(item.priceUsd)}</td>
                   <td className="py-4 px-6">
                     <div className="flex items-center gap-3">
                       <span className="font-semibold w-10">{item.stock}</span>
@@ -195,7 +215,7 @@ export function InventoryView() {
                 <label className="block text-xs font-semibold text-slate-400 mb-1">SKU Code</label>
                 <input
                   type="text"
-                  placeholder="e.g. BEV-004"
+                  placeholder="e.g. RICE-002"
                   value={newItem.sku}
                   onChange={(e) => setNewItem({ ...newItem, sku: e.target.value })}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
@@ -207,7 +227,7 @@ export function InventoryView() {
                 <label className="block text-xs font-semibold text-slate-400 mb-1">Product Title</label>
                 <input
                   type="text"
-                  placeholder="e.g. Green Tea Matcha"
+                  placeholder="e.g. Nazirshail Rice 25kg"
                   value={newItem.name}
                   onChange={(e) => setNewItem({ ...newItem, name: e.target.value })}
                   className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
@@ -223,6 +243,8 @@ export function InventoryView() {
                     onChange={(e) => setNewItem({ ...newItem, category: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none"
                   >
+                    <option value="Grocery (মুদি)">Grocery (মুদি)</option>
+                    <option value="Spices">Spices</option>
                     <option value="Food">Food</option>
                     <option value="Beverage">Beverage</option>
                     <option value="Sides">Sides</option>
@@ -231,12 +253,13 @@ export function InventoryView() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-400 mb-1">Price ($)</label>
+                  <label className="block text-xs font-semibold text-slate-400 mb-1">Price (USD $)</label>
                   <input
-                    type="text"
-                    placeholder="4.99"
-                    value={newItem.price}
-                    onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
+                    type="number"
+                    step="0.01"
+                    placeholder="15.00"
+                    value={newItem.priceUsd}
+                    onChange={(e) => setNewItem({ ...newItem, priceUsd: e.target.value })}
                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-blue-500"
                     required
                   />
