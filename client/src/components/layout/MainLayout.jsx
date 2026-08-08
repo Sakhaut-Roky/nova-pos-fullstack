@@ -55,8 +55,10 @@ export function MainLayout({ children, activeTab = 'pos', onTabChange }) {
     { id: 'pos', label: lang === 'bn' ? 'পিওএস টার্মিনাল' : 'POS Terminal', icon: ShoppingCart, badge: 'LIVE' },
     { id: 'inventory', label: lang === 'bn' ? 'ইনভেন্টরি পণ্য' : 'Inventory', icon: Package },
     { id: 'customers', label: lang === 'bn' ? 'কাস্টমার ও বাকি' : 'Customers & Due', icon: Users },
+    { id: 'landing', label: lang === 'bn' ? 'FB Ad সেলস ল্যান্ডিং' : 'FB Ad Sales Landing', icon: Globe, badge: 'HOT' },
     { id: 'settings', label: lang === 'bn' ? 'সেটিংস' : 'Settings', icon: Settings },
   ];
+
 
   const branches = [
     'Dhaka Motijheel Outlet #101',

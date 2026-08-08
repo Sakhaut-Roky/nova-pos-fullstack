@@ -5,10 +5,15 @@ import { Dashboard } from './components/Dashboard';
 import { InventoryView } from './components/InventoryView';
 import { CustomersView } from './components/CustomersView';
 import { SettingsView } from './components/SettingsView';
+import { SalesLanding } from './components/SalesLanding';
 import { AuthModal } from './components/AuthModal';
 
 export function App() {
   const [activeTab, setActiveTab] = useState('dashboard');
+
+  if (activeTab === 'landing') {
+    return <SalesLanding onGoToApp={() => setActiveTab('dashboard')} />;
+  }
 
   return (
     <>
@@ -29,5 +34,5 @@ export function App() {
   );
 }
 
-
 export default App;
+
