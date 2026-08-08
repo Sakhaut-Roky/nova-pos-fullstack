@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1",
+    "name": "Demo User",
+    "email": "demo@example.com",
+    "passwordHash": "$2a$10$qZSW7mFAr1OAbzh.gSGzbOIAWRBeVrHW0Ejo2O/AVhz8onCNN9A1O",
+    "role": "Pro Member",
+    "createdAt": "2026-07-30T06:06:28.008Z"
+  },
+  {
+    "id": "1785391588169",
+    "name": "Test Tester",
+    "email": "test_1785391588013@example.com",
+    "passwordHash": "$2a$10$0eZE/vHjDeTiEle7lMTRS.5y4jUwYyV6BYVe0lhsU5d316FyVmMWy",
+    "role": "Member",
+    "createdAt": "2026-07-30T06:06:28.169Z"
+  }
+]

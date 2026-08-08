@@ -1,0 +1,26 @@
+# Core Framework & Database Engine
+Django>=5.0.3,<5.1.0
+djangorestframework>=3.15.0
+django-tenants>=3.7.0
+psycopg2-binary>=2.9.9
+dj-database-url>=2.1.0
+
+# Authentication & Security
+djangorestframework-simplejwt>=5.3.1
+django-cors-headers>=4.3.1
+bcrypt>=4.1.2
+PyJWT>=2.8.0
+
+# Background Processing & Caching
+celery>=5.3.6
+redis>=5.0.3
+django-redis>=5.4.0
+
+# Payment Gateways Integration (Strategy Pattern)
+stripe>=8.9.0
+
+# REST API Documentation & Utilities
+drf-spectacular>=0.27.1
+python-dotenv>=1.0.1
+Pillow>=10.2.0
+gunicorn>=21.2.0

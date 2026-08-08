@@ -1,0 +1,46 @@
+[
+  {
+    "id": "task-1",
+    "userId": "1",
+    "title": "Design Full-Stack Architecture",
+    "description": "Set up Express server REST APIs and connect with React frontend state management.",
+    "category": "Development",
+    "priority": "High",
+    "status": "Completed",
+    "dueDate": "2026-08-01",
+    "createdAt": "2026-07-26T00:14:04.638Z"
+  },
+  {
+    "id": "task-2",
+    "userId": "1",
+    "title": "Implement JWT User Authentication",
+    "description": "Secure passwords using bcrypt hashing and protect private routes with bearer tokens.",
+    "category": "Security",
+    "priority": "High",
+    "status": "Completed",
+    "dueDate": "2026-08-03",
+    "createdAt": "2026-07-27T00:14:04.638Z"
+  },
+  {
+    "id": "task-3",
+    "userId": "1",
+    "title": "Build Interactive Dashboard Widgets",
+    "description": "Create real-time responsive statistics UI with live polling and clean visual aesthetics.",
+    "category": "Design",
+    "priority": "Medium",
+    "status": "In Progress",
+    "dueDate": "2026-08-05",
+    "createdAt": "2026-07-28T00:14:04.638Z"
+  },
+  {
+    "id": "task-4",
+    "userId": "1",
+    "title": "Deploy to Cloud Infrastructure",
+    "description": "Configure environment variables, production build scripts, and CI/CD automated pipeline.",
+    "category": "DevOps",
+    "priority": "Low",
+    "status": "Pending",
+    "dueDate": "2026-08-10",
+    "createdAt": "2026-07-29T00:14:04.638Z"
+  }
+]
