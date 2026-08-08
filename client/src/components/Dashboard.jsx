@@ -30,7 +30,14 @@ import {
   BrainCircuit,
   Search,
   Bot,
-  RefreshCw
+  RefreshCw,
+  Printer,
+  Barcode,
+  Sliders,
+  Award,
+  Plus,
+  FileText,
+  SlidersHorizontal
 } from 'lucide-react';
 
 export const Dashboard = () => {
@@ -40,6 +47,7 @@ export const Dashboard = () => {
   // AI Assistant State
   const [aiQuery, setAiQuery] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
+  const [discountMultiplier, setDiscountMultiplier] = useState(10); // for simulation slider
   const [aiResult, setAiResult] = useState({
     type: 'INVENTORY_FORECAST',
     title: lang === 'bn' ? '🤖 জেমিয়াই এআই স্টক পূর্বাভাসের সামারি' : '🤖 Gemini AI Stock Velocity Forecast',
@@ -72,6 +80,13 @@ export const Dashboard = () => {
     { time: '20:00', salesUsd: 2100 }
   ]);
 
+  const topSellingProducts = [
+    { name: lang === 'bn' ? 'মিনিকেট চাল ২৫ কেজি' : 'Miniket Rice 25kg', volume: '142 Bags', revenueUsd: 2189.60, growth: '+18%' },
+    { name: lang === 'bn' ? 'তীর সয়াবিন তেল ৫L' : 'Teer Soyabean Oil 5L', volume: '98 Bottles', revenueUsd: 727.16, growth: '+12%' },
+    { name: lang === 'bn' ? 'ফ্রেশ আটা ২ কেজি' : 'Fresh Atta 2kg', volume: '210 Packs', revenueUsd: 210.00, growth: '+25%' },
+    { name: lang === 'bn' ? 'ক্লাসিক বার্গার' : 'Classic Cheeseburger', volume: '84 Orders', revenueUsd: 1091.16, growth: '+9%' }
+  ];
+
   const recentTransactions = [
     { id: 'TX-9041', customer: lang === 'bn' ? 'রফিকুল ইসলাম' : 'Sophia Martinez', items: 'Miniket Rice 25kg, Soyabean Oil 5L', amountUsd: 38.50, method: 'bKash MFS (বিকাশ)', time: '2 mins ago', status: 'Completed' },
     { id: 'TX-9040', customer: lang === 'bn' ? 'আল-মদীনা ট্রেডার্স' : 'James Wilson', items: 'Fresh Flour 2kg, Sugar 5kg', amountUsd: 18.20, method: 'Cash (নগদ)', time: '8 mins ago', status: 'Completed' },
@@ -100,6 +115,9 @@ export const Dashboard = () => {
     lang === 'bn' ? 'সয়াবিন তেলের জন্য সেরা বান্ডিল অফার' : 'Suggest Soyabean Oil bundle',
     lang === 'bn' ? 'কাস্টমার বাকির খাতার অবস্থা জানাও' : 'Analyze Customer Due Ledger'
   ];
+
+  // Calculated revenue prediction based on discount slider
+  const simulatedMonthlyUsd = 14890.50 * 30 * (1 + (discountMultiplier * 0.015));
 
   return (
     <div className="space-y-6 pb-6 text-slate-100">
@@ -156,7 +174,58 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      {/* 2. Gemini AI Smart Retail Advisor Widget */}
+      {/* 2. Hardware Devices & System Pulse Indicator */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center font-bold">
+            <Printer className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-[10px] text-slate-400 font-bold uppercase">POS Printer</div>
+            <div className="text-xs font-extrabold text-emerald-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" /> 80mm Connected
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold">
+            <Barcode className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-[10px] text-slate-400 font-bold uppercase">Scanner</div>
+            <div className="text-xs font-extrabold text-blue-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" /> USB / 2D Ready
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center justify-center font-bold">
+            <Smartphone className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-[10px] text-slate-400 font-bold uppercase">MFS Gateway</div>
+            <div className="text-xs font-extrabold text-pink-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse" /> bKash & Nagad
+            </div>
+          </div>
+        </div>
+
+        <div className="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center gap-3">
+          <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold">
+            <Zap className="w-4 h-4" />
+          </div>
+          <div>
+            <div className="text-[10px] text-slate-400 font-bold uppercase">Offline DB</div>
+            <div className="text-xs font-extrabold text-amber-400 flex items-center gap-1">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" /> Dexie IndexedDB
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Gemini AI Smart Retail Advisor Widget */}
       <div className="relative overflow-hidden bg-gradient-to-r from-indigo-950/80 via-slate-900 to-indigo-950/80 border border-indigo-500/30 rounded-3xl p-6 shadow-2xl">
         <div className="flex items-center justify-between gap-4 mb-4 flex-wrap">
           <div className="flex items-center gap-3">
@@ -260,7 +329,46 @@ export const Dashboard = () => {
         )}
       </div>
 
-      {/* 3. Key Performance Metric Grid (KPIs) */}
+      {/* 4. AI Sales Simulator & Revenue Forecast Slider */}
+      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-400 border border-blue-500/20 flex items-center justify-center font-bold">
+              <SlidersHorizontal className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-white">
+                {lang === 'bn' ? 'এআই রেভিনিউ স্টিমুলেটর (মাসিক প্রফিট পূর্বাভাস)' : 'AI Revenue Simulator & Discount Calculator'}
+              </h3>
+              <p className="text-xs text-slate-400">Simulate revenue growth by adjusting AI promotional offer sliders</p>
+            </div>
+          </div>
+
+          <div className="text-right">
+            <div className="text-xs text-slate-400 font-medium">Projected Monthly Revenue</div>
+            <div className="text-xl md:text-2xl font-black text-emerald-400 font-mono">
+              {formatPrice(simulatedMonthlyUsd)}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2 bg-slate-950 p-4 rounded-xl border border-slate-800">
+          <div className="flex justify-between text-xs font-bold text-slate-300">
+            <span>{lang === 'bn' ? 'প্রোমোশনাল ডিসকাউন্ট অফার তীব্রতা:' : 'Promotional Bundle Discount Level:'} {discountMultiplier}%</span>
+            <span className="text-emerald-400">+{Math.round(discountMultiplier * 1.5)}% Volume Growth</span>
+          </div>
+          <input 
+            type="range"
+            min="0"
+            max="25"
+            value={discountMultiplier}
+            onChange={(e) => setDiscountMultiplier(Number(e.target.value))}
+            className="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-500"
+          />
+        </div>
+      </div>
+
+      {/* 5. Key Performance Metric Grid (KPIs) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Revenue */}
         <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-5 relative overflow-hidden shadow-xl hover:border-slate-700 transition-all group">
@@ -328,7 +436,7 @@ export const Dashboard = () => {
         </div>
       </div>
 
-      {/* 4. Payment Method Ratio & Peak Hourly Sales */}
+      {/* 6. Payment Method Ratio, Peak Hourly Sales & Leaderboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Hourly Sales Visual Chart */}
         <div className="lg:col-span-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
@@ -378,82 +486,41 @@ export const Dashboard = () => {
           </div>
         </div>
 
-        {/* Localized MFS & Payment Method Breakdown */}
-        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4 flex flex-col justify-between">
+        {/* Top Products Leaderboard */}
+        <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-pink-500/10 text-pink-400 border border-pink-500/20 flex items-center justify-center font-bold">
-                <Smartphone className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 flex items-center justify-center font-bold">
+                <Award className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-bold text-white">{t('mfsBreakdown')}</h3>
-                <p className="text-xs text-slate-400">bKash, Nagad, Cash & Card Ratio</p>
+                <h3 className="text-base font-bold text-white">{lang === 'bn' ? 'সর্বোচ্চ বিক্রীত পণ্যসমূহ' : 'Top Selling Products'}</h3>
+                <p className="text-xs text-slate-400">Leaderboard by volume and revenue</p>
               </div>
             </div>
 
-            <div className="space-y-3 text-xs">
-              {/* bKash MFS */}
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-pink-400 font-bold flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5" /> {t('bkash')}
-                  </span>
-                  <span className="text-white font-black">42% ({formatPrice(6254)})</span>
+            <div className="space-y-3">
+              {topSellingProducts.map((p, idx) => (
+                <div key={idx} className="bg-slate-950 p-3 rounded-xl border border-slate-800/80 flex items-center justify-between text-xs">
+                  <div className="space-y-0.5">
+                    <div className="font-bold text-white flex items-center gap-2">
+                      <span className="w-4 text-slate-500 font-mono text-[10px]">#{idx + 1}</span>
+                      <span>{p.name}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-400">{p.volume}</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-bold text-emerald-400">{formatPrice(p.revenueUsd)}</div>
+                    <div className="text-[10px] text-emerald-500 font-semibold">{p.growth}</div>
+                  </div>
                 </div>
-                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
-                  <div className="bg-pink-500 h-full rounded-full" style={{ width: '42%' }} />
-                </div>
-              </div>
-
-              {/* Nagad MFS */}
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-amber-400 font-bold flex items-center gap-1.5">
-                    <Smartphone className="w-3.5 h-3.5" /> {t('nagad')}
-                  </span>
-                  <span className="text-white font-black">28% ({formatPrice(4169)})</span>
-                </div>
-                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
-                  <div className="bg-amber-500 h-full rounded-full" style={{ width: '28%' }} />
-                </div>
-              </div>
-
-              {/* Cash */}
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-emerald-400 font-bold flex items-center gap-1.5">
-                    <DollarSign className="w-3.5 h-3.5" /> {t('cash')}
-                  </span>
-                  <span className="text-white font-black">20% ({formatPrice(2978)})</span>
-                </div>
-                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
-                  <div className="bg-emerald-500 h-full rounded-full" style={{ width: '20%' }} />
-                </div>
-              </div>
-
-              {/* Card */}
-              <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-blue-400 font-bold flex items-center gap-1.5">
-                    <CreditCard className="w-3.5 h-3.5" /> {t('card')}
-                  </span>
-                  <span className="text-white font-black">10% ({formatPrice(1489)})</span>
-                </div>
-                <div className="w-full bg-slate-900 h-2 rounded-full overflow-hidden">
-                  <div className="bg-blue-500 h-full rounded-full" style={{ width: '10%' }} />
-                </div>
-              </div>
+              ))}
             </div>
-          </div>
-
-          <div className="bg-pink-500/10 border border-pink-500/20 rounded-xl p-3 text-xs text-pink-300 flex items-start gap-2">
-            <Sparkles className="w-4 h-4 text-pink-400 flex-shrink-0 mt-0.5" />
-            <span>Instant QR Code payment & auto-reconciliation enabled for bKash & Nagad.</span>
           </div>
         </div>
       </div>
 
-      {/* 5. Live Transactions Feed */}
+      {/* 7. Live Transactions Feed */}
       <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
         <div className="flex items-center justify-between mb-4">
           <div>
